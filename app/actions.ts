@@ -4,13 +4,29 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
+async function ownerOnly() {
+  const sb = await supabase();
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) throw new Error("Not signed in");
+  const { data } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  if (data?.role === "caretaker") throw new Error("Caretakers can only view");
+  return sb;
+}
+
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const num = (f: FormData, k: string) => Number(str(f, k) || 0);
 
 export async function signIn(_: unknown, f: FormData) {
   const sb = await supabase();
-  const { error } = await sb.auth.signInWithPassword({ email: str(f, "email"), password: str(f, "password") });
+  const want = str(f, "role") === "caretaker" ? "caretaker" : "owner";
+  const { data, error } = await sb.auth.signInWithPassword({ email: str(f, "email"), password: str(f, "password") });
   if (error) return { error: error.message };
+  const { data: p } = await sb.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+  const role = p?.role === "caretaker" ? "caretaker" : "owner";
+  if (role !== want) {
+    await sb.auth.signOut();
+    return { error: want === "caretaker" ? "This is not a caretaker account. Use Owner login." : "This is a caretaker account. Use Caretaker login." };
+  }
   redirect("/");
 }
 
@@ -21,11 +37,12 @@ export async function signOut() {
 }
 
 export async function addUnit(f: FormData) {
-  const sb = await supabase();
+  const sb = await ownerOnly();
   const { error } = await sb.from("units").insert({
     name: str(f, "name"), kind: str(f, "kind") === "shop" ? "shop" : "room", monthly_rent: num(f, "monthly_rent"),
     caretaker_name: str(f, "caretaker_name") || null, caretaker_phone: str(f, "caretaker_phone") || null,
     address: str(f, "address") || null,
+    caretaker_id: str(f, "caretaker_id") || null,
   });
   if (error) throw new Error(error.message);
   revalidatePath("/units");
@@ -33,19 +50,20 @@ export async function addUnit(f: FormData) {
 }
 
 export async function updateUnit(f: FormData) {
-  const sb = await supabase();
+  const sb = await ownerOnly();
   const id = str(f, "id");
   const { error } = await sb.from("units").update({
     name: str(f, "name"), monthly_rent: num(f, "monthly_rent"),
     caretaker_name: str(f, "caretaker_name") || null, caretaker_phone: str(f, "caretaker_phone") || null,
     address: str(f, "address") || null,
+    caretaker_id: str(f, "caretaker_id") || null,
   }).eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath(`/units/${id}`);
 }
 
 export async function deleteUnit(f: FormData) {
-  const sb = await supabase();
+  const sb = await ownerOnly();
   const { error } = await sb.from("units").delete().eq("id", str(f, "id"));
   if (error) throw new Error(error.message);
   revalidatePath("/units");
@@ -53,7 +71,7 @@ export async function deleteUnit(f: FormData) {
 }
 
 export async function addTenant(f: FormData) {
-  const sb = await supabase();
+  const sb = await ownerOnly();
   const unit_id = str(f, "unit_id");
   const { error } = await sb.from("tenants").insert({
     unit_id, name: str(f, "name"), phone: str(f, "phone") || null, deposit: num(f, "deposit"),
@@ -66,7 +84,7 @@ export async function addTenant(f: FormData) {
 }
 
 export async function moveOut(f: FormData) {
-  const sb = await supabase();
+  const sb = await ownerOnly();
   const unit_id = str(f, "unit_id");
   const { error } = await sb.from("tenants")
     .update({ end_date: str(f, "end_date") || new Date().toISOString().slice(0, 10) })
@@ -76,7 +94,7 @@ export async function moveOut(f: FormData) {
 }
 
 export async function recordPayment(f: FormData) {
-  const sb = await supabase();
+  const sb = await ownerOnly();
   const unit_id = str(f, "unit_id");
   const { error } = await sb.from("payments").insert({
     tenant_id: str(f, "tenant_id"), unit_id, month: str(f, "month") + "-01",
@@ -90,7 +108,7 @@ export async function recordPayment(f: FormData) {
 }
 
 export async function deletePayment(f: FormData) {
-  const sb = await supabase();
+  const sb = await ownerOnly();
   const { error } = await sb.from("payments").delete().eq("id", str(f, "id"));
   if (error) throw new Error(error.message);
   revalidatePath("/", "layout");

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { loadAll } from "@/lib/data";
+import { getMe } from "@/lib/me";
 import { daysLate, inr, initials, ledger, monthLabel, monthStart } from "@/lib/rent";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,38 @@ export default async function Dashboard() {
   const overdue = rows.filter((r) => r.status === "Overdue");
   const pct = expected ? Math.round((collected / expected) * 100) : 0;
   const hour = new Date().getHours();
+  const me = await getMe();
+
+  if (me.isCaretaker) {
+    const byUnit = new Map(rows.map((r) => [r.unit.id, r]));
+    return (
+      <>
+        <div>
+          <div className="muted">Hello, {me.name}</div>
+          <h1>Your units</h1>
+        </div>
+        <div className="grid3">
+          <div className="card"><div className="mid">{units.length}</div><div className="muted small">Units</div></div>
+          <div className="card"><div className="mid">{occupied.size}</div><div className="muted small">Occupied</div></div>
+          <div className="card"><div className="mid">{overdue.length}</div><div className="muted small">Overdue</div></div>
+        </div>
+        {units.length === 0 && <div className="card empty">No units assigned to you yet.</div>}
+        {units.map((u) => {
+          const r = byUnit.get(u.id);
+          return (
+            <Link key={u.id} href={`/units/${u.id}`} className="card row" style={{ color: "inherit" }}>
+              <div className="tag">{u.name}</div>
+              <div className="grow">
+                <div style={{ fontWeight: 500 }}>{r?.tenant.name ?? "Vacant"}</div>
+                <div className="muted small">{r?.tenant.phone ?? u.kind}</div>
+              </div>
+              {r ? <span className={`pill ${r.status}`}>{r.status}</span> : <span className="pill Vacant">Vacant</span>}
+            </Link>
+          );
+        })}
+      </>
+    );
+  }
 
   return (
     <>

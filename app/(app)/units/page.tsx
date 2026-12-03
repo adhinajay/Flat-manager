@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { loadAll } from "@/lib/data";
 import { inr } from "@/lib/rent";
+import { getMe } from "@/lib/me";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +9,7 @@ const tabs = ["all", "rooms", "shops", "vacant"] as const;
 
 export default async function Units({ searchParams }: { searchParams: Promise<{ f?: string; q?: string }> }) {
   const { f = "all", q = "" } = await searchParams;
+  const { isCaretaker } = await getMe();
   const { units, tenants } = await loadAll(monthNone());
   const active = new Map(tenants.filter((t) => !t.end_date).map((t) => [t.unit_id, t]));
   const query = q.toLowerCase();
@@ -23,7 +25,7 @@ export default async function Units({ searchParams }: { searchParams: Promise<{ 
     <>
       <div className="between">
         <h1>Units</h1>
-        <Link href="/units/new" className="btn">+ Add unit</Link>
+        {!isCaretaker && <Link href="/units/new" className="btn">+ Add unit</Link>}
       </div>
 
       <form>
@@ -50,7 +52,7 @@ export default async function Units({ searchParams }: { searchParams: Promise<{ 
             </div>
             <div className="mid" style={{ fontSize: 22 }}>{u.name}</div>
             <div className="muted small" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{u.tenant?.name ?? "No tenant"}</div>
-            <div style={{ fontWeight: 600 }}>{inr(u.monthly_rent)}<span className="muted small" style={{ fontWeight: 400 }}> /month</span></div>
+            {!isCaretaker && <div style={{ fontWeight: 600 }}>{inr(u.monthly_rent)}<span className="muted small" style={{ fontWeight: 400 }}> /month</span></div>}
           </Link>
         ))}
       </div>

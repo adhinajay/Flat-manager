@@ -1,7 +1,10 @@
+import { redirect } from "next/navigation";
+import { getMe } from "@/lib/me";
 import Link from "next/link";
 import { addUnit } from "../../../actions";
 
-export default function NewUnit() {
+export default async function NewUnit() {
+  if ((await getMe()).isCaretaker) redirect("/");
   return (
     <>
       <div className="row">

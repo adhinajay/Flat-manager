@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { getMe } from "@/lib/me";
 import { daysLate, inr, initials, monthStart, status, type Payment, type Tenant, type Unit } from "@/lib/rent";
 import { addTenant, deletePayment, deleteUnit, moveOut, recordPayment, updateUnit } from "../../../actions";
 
@@ -26,6 +27,39 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
   const st = tenant ? status(rent, paidNow, tenant.due_day, month) : null;
   const ym = month.slice(0, 7);
   const today = new Date().toISOString().slice(0, 10);
+  const me = await getMe();
+  const { data: caretakers } = me.isCaretaker ? { data: [] } : await sb.from("profiles").select("id, full_name").eq("role", "caretaker");
+
+  if (me.isCaretaker) {
+    return (
+      <>
+        <div className="between">
+          <Link href="/units" className="iconbtn" aria-label="Back">‹</Link>
+          <div style={{ fontWeight: 600 }}>{unit.name}</div>
+          <span className={`pill ${tenant ? "Occupied" : "Vacant"}`}>{tenant ? "Occupied" : "Vacant"}</span>
+        </div>
+        {unit.address && <div className="card"><div className="muted small">Address</div>{unit.address}</div>}
+        {tenant ? (
+          <>
+            <div className="card row" style={{ gap: 14 }}>
+              <div className="avatar" style={{ width: 56, height: 56, borderRadius: 18, fontSize: 20 }}>{initials(tenant.name)}</div>
+              <div className="grow">
+                <div className="mid" style={{ fontSize: 20 }}>{tenant.name}</div>
+                <div className="muted small">Since {new Date(tenant.start_date).toLocaleDateString("en-IN", { month: "short", year: "numeric" })} · Rent due {tenant.due_day}th</div>
+              </div>
+            </div>
+            <div className="card between">
+              <span>This month’s rent</span>
+              <span className={`pill ${st}`}>{st}{st === "Overdue" ? ` · ${daysLate(tenant.due_day, month)} days` : ""}</span>
+            </div>
+            {tenant.phone && <a className="btn block" href={`tel:${tenant.phone}`}>Call {tenant.phone}</a>}
+          </>
+        ) : (
+          <div className="card empty">No tenant in this unit.</div>
+        )}
+      </>
+    );
+  }
 
   return (
     <>
@@ -150,6 +184,12 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
         <form action={updateUnit} className="stack" style={{ marginTop: 12 }}>
           <input type="hidden" name="id" value={unit.id} />
           <label className="f">Room / shop number<input name="name" defaultValue={unit.name} required /></label>
+          <label className="f">Caretaker login (can view this unit)
+            <select name="caretaker_id" defaultValue={unit.caretaker_id ?? ""}>
+              <option value="">None</option>
+              {(caretakers ?? []).map((c: { id: string; full_name: string | null }) => <option key={c.id} value={c.id}>{c.full_name ?? "Caretaker"}</option>)}
+            </select>
+          </label>
           <label className="f">Caretaker name<input name="caretaker_name" defaultValue={unit.caretaker_name ?? ""} /></label>
           <label className="f">Caretaker phone<input name="caretaker_phone" type="tel" defaultValue={unit.caretaker_phone ?? ""} /></label>
           <label className="f">Address<textarea name="address" defaultValue={unit.address ?? ""} /></label>

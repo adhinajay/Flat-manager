@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { getMe } from "@/lib/me";
 import Link from "next/link";
 import { loadAll } from "@/lib/data";
 import { inr, ledger, monthLabel, monthStart, shiftMonth } from "@/lib/rent";
@@ -5,6 +7,7 @@ import { inr, ledger, monthLabel, monthStart, shiftMonth } from "@/lib/rent";
 export const dynamic = "force-dynamic";
 
 export default async function Rent({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
+  if ((await getMe()).isCaretaker) redirect("/");
   const { m } = await searchParams;
   const month = monthStart(m);
   const { units, tenants, payments } = await loadAll(month);

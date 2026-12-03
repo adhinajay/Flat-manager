@@ -1,6 +1,6 @@
 export type Unit = {
   id: string; name: string; kind: "room" | "shop"; monthly_rent: number;
-  caretaker_name: string | null; caretaker_phone: string | null; address: string | null;
+  caretaker_name: string | null; caretaker_phone: string | null; address: string | null; caretaker_id: string | null;
 };
 export type Tenant = {
   id: string; unit_id: string; name: string; phone: string | null; deposit: number;

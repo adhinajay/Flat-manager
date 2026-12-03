@@ -10,11 +10,12 @@ const items = [
   { href: "/settings", label: "Settings", d: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-1-3-2 .2-1.5-1.5L17 5l-3-1-1 2h-2L10 4 7 5l.5 2.2L6 8.7 4 8.5 3 11.5l2 1v.1l-2 1 1 3 2-.2 1.5 1.5L7 19l3 1 1-2h2l1 2 3-1-.5-2.2 1.5-1.5 2 .2 1-3z" },
 ];
 
-export default function Nav() {
+export default function Nav({ caretaker = false }: { caretaker?: boolean }) {
   const path = usePathname();
+  const shown = caretaker ? items.slice(0, 2) : items;
   return (
-    <nav className="nav">
-      {items.map((i) => {
+    <nav className="nav" style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}>
+      {shown.map((i) => {
         const on = i.href === "/" ? path === "/" : path.startsWith(i.href);
         return (
           <Link key={i.href} href={i.href} className={on ? "on" : ""}>
