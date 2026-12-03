@@ -21,13 +21,13 @@ export default async function Rent({ searchParams }: { searchParams: Promise<{ m
   return (
     <>
       <div className="between">
-        <div><h1>Rent</h1><Link href="/report" className="small">Monthly report →</Link></div>
+        <div><h1>Rent</h1><Link href="/report" className="small">Monthly report</Link></div>
         <div className="row" style={{ gap: 0, border: "1px solid var(--line)", borderRadius: 999, background: "var(--card)" }}>
           {month > START_MONTH
-            ? <Link href={`/rent?m=${shiftMonth(month, -1)}`} className="iconbtn" style={{ border: "none", background: "none" }} aria-label="Previous month">‹</Link>
-            : <span className="iconbtn" style={{ border: "none", background: "none", opacity: 0.3 }} aria-hidden="true">‹</span>}
+            ? <Link href={`/rent?m=${shiftMonth(month, -1)}`} className="monthbtn" aria-label="Previous month">Prev</Link>
+            : <span className="monthbtn" style={{ opacity: 0.3 }} aria-hidden="true">Prev</span>}
           <span className="small" style={{ minWidth: 70, textAlign: "center" }}>{monthLabel(month)}</span>
-          <Link href={`/rent?m=${shiftMonth(month, 1)}`} className="iconbtn" style={{ border: "none", background: "none" }} aria-label="Next month">›</Link>
+          <Link href={`/rent?m=${shiftMonth(month, 1)}`} className="monthbtn" aria-label="Next month">Next</Link>
         </div>
       </div>
 

@@ -16,7 +16,6 @@ export default async function Settings() {
   ]);
   const u = units ?? [];
   const tenants = (people ?? []).filter((p) => p.role === "caretaker");
-  const owners = (people ?? []).filter((p) => p.role !== "caretaker");
 
   return (
     <>
@@ -61,20 +60,8 @@ export default async function Settings() {
         );
       })}
 
-      <h2>Owners</h2>
-      <div className="card list" style={{ padding: 0 }}>
-        {owners.map((o) => (
-          <div key={o.id} className="between">
-            <span>{o.full_name ?? "Owner"}{o.id === me.user?.id ? " (you)" : ""}</span>
-            {o.id !== me.user?.id && (
-              <form action={deleteLogin}><input type="hidden" name="user_id" value={o.id} /><button className="btn danger" style={{ minHeight: 36 }}>Remove</button></form>
-            )}
-          </div>
-        ))}
-      </div>
-
       <div className="card muted small">
-        Install on your phone: iPhone → Safari → Share → <b>Add to Home Screen</b>. Android → Chrome menu → <b>Install app</b>.
+        Install on your phone: on iPhone open it in Safari, tap Share, then <b>Add to Home Screen</b>. On Android open the Chrome menu and tap <b>Install app</b>.
       </div>
       <form action={signOut}><button className="btn ghost block">Sign out</button></form>
     </>

@@ -19,7 +19,7 @@ export default function Login() {
           <label className="f">Password<input name="password" type="password" required autoComplete="current-password" /></label>
           {state?.error && <div className="err">{state.error}</div>}
           <button className="btn block" disabled={pending}>
-            {pending ? "Signing in…" : "Sign in  →"}
+            {pending ? "Signing in…" : "Sign in"}
           </button>
         </form>
       </div>

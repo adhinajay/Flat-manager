@@ -20,7 +20,7 @@ export default async function EditUnit({ params }: { params: Promise<{ id: strin
   return (
     <>
       <div className="row">
-        <Link href={`/units/${unit.id}`} className="iconbtn" aria-label="Back">‹</Link>
+        <Link href={`/units/${unit.id}`} className="btn ghost backbtn">Back</Link>
         <h1>Edit {unit.name}</h1>
       </div>
       <form action={updateUnit} className="card stack">

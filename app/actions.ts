@@ -145,7 +145,7 @@ export async function togglePaid(f: FormData) {
 export async function createLogin(_: unknown, f: FormData) {
   try {
     const sb = await ownerOnly();
-    const role = str(f, "role") === "owner" ? "owner" : "caretaker";
+    const role = "caretaker"; // owners are created only in Supabase
     const unit_id = str(f, "unit_id");
     let full_name = str(f, "full_name");
     if (role === "caretaker") {

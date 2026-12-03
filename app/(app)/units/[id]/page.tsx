@@ -27,7 +27,7 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
   return (
     <>
       <div className="between">
-        <Link href={owner ? "/units" : "/"} className="iconbtn" aria-label="Back">‹</Link>
+        <Link href={owner ? "/units" : "/"} className="btn ghost backbtn">Back</Link>
         <div style={{ textAlign: "center" }}>
           <div style={{ fontWeight: 600 }}>{unit.name} <span className={`pill ${unit.occupied ? "Occupied" : "Vacant"}`} style={{ marginLeft: 6 }}>{unit.occupied ? "Occupied" : "Vacant"}</span></div>
           <div className="muted small" style={{ textTransform: "capitalize" }}>{unit.kind}{owner ? ` · ${inr(unit.monthly_rent)}/month` : ""}</div>
