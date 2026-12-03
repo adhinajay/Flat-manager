@@ -17,7 +17,10 @@ export async function middleware(request: NextRequest) {
       },
     }
   );
-  const { data: { user } } = await sb.auth.getUser();
+  // Reads the session from the cookie (fast, refreshes only when expired).
+  // Pages still verify the user, and the database enforces access.
+  const { data: { session } } = await sb.auth.getSession();
+  const user = session?.user;
   const isLogin = request.nextUrl.pathname.startsWith("/login");
   if (!user && !isLogin) return NextResponse.redirect(new URL("/login", request.url));
   if (user && isLogin) return NextResponse.redirect(new URL("/", request.url));
