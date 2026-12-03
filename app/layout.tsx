@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Manage rooms, shops, tenants and monthly rent",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "FlatEase", statusBarStyle: "black-translucent" },
-  icons: { icon: "/icon.svg", apple: "/icon.svg" },
+  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = { themeColor: "#12241a", width: "device-width", initialScale: 1 };
