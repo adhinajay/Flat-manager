@@ -31,6 +31,8 @@ export async function addUnit(f: FormData) {
   const sb = await supabase();
   const { error } = await sb.from("units").insert({
     name: str(f, "name"), kind: str(f, "kind") === "shop" ? "shop" : "room", monthly_rent: num(f, "monthly_rent"),
+    caretaker_name: str(f, "caretaker_name") || null, caretaker_phone: str(f, "caretaker_phone") || null,
+    address: str(f, "address") || null,
   });
   if (error) throw new Error(error.message);
   revalidatePath("/units");
@@ -40,7 +42,11 @@ export async function addUnit(f: FormData) {
 export async function updateUnit(f: FormData) {
   const sb = await supabase();
   const id = str(f, "id");
-  const { error } = await sb.from("units").update({ name: str(f, "name"), monthly_rent: num(f, "monthly_rent") }).eq("id", id);
+  const { error } = await sb.from("units").update({
+    name: str(f, "name"), monthly_rent: num(f, "monthly_rent"),
+    caretaker_name: str(f, "caretaker_name") || null, caretaker_phone: str(f, "caretaker_phone") || null,
+    address: str(f, "address") || null,
+  }).eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath(`/units/${id}`);
 }

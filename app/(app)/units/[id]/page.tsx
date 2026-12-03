@@ -35,6 +35,18 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
         <span className={`pill ${tenant ? "Occupied" : "Vacant"}`}>{tenant ? "Occupied" : "Vacant"}</span>
       </div>
 
+      {(unit.caretaker_name || unit.caretaker_phone || unit.address) && (
+        <div className="card" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {unit.address && <div><div className="muted small">Address</div>{unit.address}</div>}
+          {(unit.caretaker_name || unit.caretaker_phone) && (
+            <div className="between">
+              <div><div className="muted small">Caretaker</div>{unit.caretaker_name ?? "—"}</div>
+              {unit.caretaker_phone && <a className="btn ghost" href={`tel:${unit.caretaker_phone}`}>Call {unit.caretaker_phone}</a>}
+            </div>
+          )}
+        </div>
+      )}
+
       {tenant ? (
         <>
           <div className="row" style={{ gap: 14 }}>
@@ -137,7 +149,10 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
         <summary className="between"><h2>Unit settings</h2><span className="muted">＋</span></summary>
         <form action={updateUnit} className="stack" style={{ marginTop: 12 }}>
           <input type="hidden" name="id" value={unit.id} />
-          <label className="f">Name<input name="name" defaultValue={unit.name} required /></label>
+          <label className="f">Room / shop number<input name="name" defaultValue={unit.name} required /></label>
+          <label className="f">Caretaker name<input name="caretaker_name" defaultValue={unit.caretaker_name ?? ""} /></label>
+          <label className="f">Caretaker phone<input name="caretaker_phone" type="tel" defaultValue={unit.caretaker_phone ?? ""} /></label>
+          <label className="f">Address<textarea name="address" defaultValue={unit.address ?? ""} /></label>
           <label className="f">Monthly rent (₹)<input name="monthly_rent" type="number" min="0" defaultValue={rent} required /></label>
           <button className="btn">Update</button>
         </form>

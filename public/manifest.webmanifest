@@ -1,6 +1,6 @@
 {
-  "name": "Flat Management",
-  "short_name": "Flat Mgmt",
+  "name": "FlatEase",
+  "short_name": "FlatEase",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0c1912",

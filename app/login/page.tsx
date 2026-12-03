@@ -11,7 +11,7 @@ export default function Login() {
     <main className="shell login" style={{ minHeight: "100vh", justifyContent: "center", paddingBottom: 20 }}>
       <div className="hero" style={{ padding: "36px 28px 28px", gap: 22 }}>
         <div style={{ textAlign: "center" }}>
-          <div className="serif" style={{ fontSize: 44 }}>Flat Management</div>
+          <div className="serif" style={{ fontSize: 44 }}>FlatEase</div>
           <div style={{ color: "var(--accent)", marginTop: 10, fontSize: 17, fontWeight: 600 }}>Rooms, shops &amp; monthly rent</div>
         </div>
         <form action={action} className="stack">

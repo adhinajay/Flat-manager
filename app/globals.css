@@ -87,3 +87,10 @@ details summary::-webkit-details-marker { display: none; }
 .nav a.on { background: linear-gradient(180deg, #e0edcf, #bfd8a8); color: var(--on-accent); box-shadow: 0 6px 20px rgba(201,223,174,0.25); }
 .err { color: var(--warn); font-size: 13px; }
 .empty { text-align: center; padding: 28px 14px; color: var(--muted); }
+
+.topbar { max-width: 520px; margin: 0 auto; padding: 18px 18px 10px; display: flex; align-items: center; justify-content: space-between; }
+.usermenu { position: relative; }
+.usermenu summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+.usermenu summary::-webkit-details-marker { display: none; }
+.usermenu .uname { font-size: 14px; font-weight: 600; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.usermenu .menu { position: absolute; right: 0; top: calc(100% + 8px); width: 230px; padding: 14px; border-radius: 18px; background: #17291e; border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(0,0,0,0.45); z-index: 20; }

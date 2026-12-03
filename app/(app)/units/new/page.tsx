@@ -9,10 +9,15 @@ export default function NewUnit() {
         <h1>Add unit</h1>
       </div>
       <form action={addUnit} className="card stack">
-        <label className="f">Name<input name="name" required placeholder="Room 101 or Shop 2" /></label>
-        <label className="f">Type
-          <select name="kind" defaultValue="room"><option value="room">Room</option><option value="shop">Shop</option></select>
-        </label>
+        <div className="grid2">
+          <label className="f">Room / shop number<input name="name" required placeholder="101 or Shop 2" /></label>
+          <label className="f">Type
+            <select name="kind" defaultValue="room"><option value="room">Room</option><option value="shop">Shop</option></select>
+          </label>
+        </div>
+        <label className="f">Caretaker name<input name="caretaker_name" placeholder="Who looks after it" /></label>
+        <label className="f">Caretaker phone<input name="caretaker_phone" type="tel" inputMode="tel" placeholder="98xxxxxxxx" /></label>
+        <label className="f">Address<textarea name="address" placeholder="Building, street, area, city" /></label>
         <label className="f">Monthly rent (₹)<input name="monthly_rent" type="number" min="0" step="1" required inputMode="numeric" /></label>
         <button className="btn block">Save unit</button>
       </form>

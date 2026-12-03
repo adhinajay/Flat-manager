@@ -6,10 +6,10 @@ const serif = Fraunces({ subsets: ["latin"], weight: ["500", "600"], variable: "
 const sans = Inter({ subsets: ["latin"], variable: "--sans" });
 
 export const metadata: Metadata = {
-  title: "Flat Management",
+  title: "FlatEase",
   description: "Manage rooms, shops, tenants and monthly rent",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Flat Management", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "FlatEase", statusBarStyle: "black-translucent" },
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
 };
 

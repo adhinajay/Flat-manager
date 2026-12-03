@@ -1,4 +1,4 @@
--- Flat Management schema. Run this once in Supabase → SQL Editor.
+-- FlatEase schema. Run this once in Supabase → SQL Editor.
 -- Every row belongs to the logged-in owner; Row Level Security keeps data private.
 
 create table if not exists units (
@@ -7,6 +7,9 @@ create table if not exists units (
   name text not null,                       -- e.g. "Room 101", "Shop 2"
   kind text not null check (kind in ('room', 'shop')),
   monthly_rent numeric(12,2) not null default 0,
+  caretaker_name text,
+  caretaker_phone text,
+  address text,
   created_at timestamptz not null default now()
 );
 
@@ -43,6 +46,12 @@ alter table units enable row level security;
 alter table tenants enable row level security;
 alter table payments enable row level security;
 
+drop policy if exists "own units" on units;
+drop policy if exists "own tenants" on tenants;
+drop policy if exists "own payments" on payments;
 create policy "own units" on units for all using (owner_id = auth.uid()) with check (owner_id = auth.uid());
 create policy "own tenants" on tenants for all using (owner_id = auth.uid()) with check (owner_id = auth.uid());
 create policy "own payments" on payments for all using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on units, tenants, payments to authenticated;

@@ -1,4 +1,7 @@
-export type Unit = { id: string; name: string; kind: "room" | "shop"; monthly_rent: number };
+export type Unit = {
+  id: string; name: string; kind: "room" | "shop"; monthly_rent: number;
+  caretaker_name: string | null; caretaker_phone: string | null; address: string | null;
+};
 export type Tenant = {
   id: string; unit_id: string; name: string; phone: string | null; deposit: number;
   due_day: number; start_date: string; end_date: string | null; notes: string | null;

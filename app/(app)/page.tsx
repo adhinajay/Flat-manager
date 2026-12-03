@@ -34,7 +34,7 @@ export default async function Dashboard() {
       <div className="grid3">
         <div className="card"><div className="mid">{occupied.size}</div><div className="muted small">Occupied</div></div>
         <div className="card"><div className="mid">{units.length - occupied.size}</div><div className="muted small">Vacant</div></div>
-        <div className="card warn"><div className="mid" style={{ color: "var(--warn)" }}>{overdue.length}</div><div className="small" style={{ color: "#f0cdb2" }}>Overdue</div></div>
+        <div className="card"><div className="mid">{overdue.length}</div><div className="muted small">Overdue</div></div>
       </div>
 
       {units.length === 0 ? (

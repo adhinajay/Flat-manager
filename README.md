@@ -1,4 +1,4 @@
-# Flat Management — flat, room & shop rent manager
+# FlatEase — flat, room & shop rent manager
 
 A mobile-first web app (installable on iPhone and Android) for managing monthly rentals:
 units (rooms and shops), tenants, deposits, monthly rent and payments.
