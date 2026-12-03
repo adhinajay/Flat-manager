@@ -18,16 +18,9 @@ const num = (f: FormData, k: string) => Number(str(f, k) || 0);
 
 export async function signIn(_: unknown, f: FormData) {
   const sb = await supabase();
-  const want = str(f, "role") === "caretaker" ? "caretaker" : "owner";
-  const { data, error } = await sb.auth.signInWithPassword({ email: str(f, "email"), password: str(f, "password") });
+  const { error } = await sb.auth.signInWithPassword({ email: str(f, "email"), password: str(f, "password") });
   if (error) return { error: error.message };
-  const { data: p } = await sb.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
-  const role = p?.role === "caretaker" ? "caretaker" : "owner";
-  if (role !== want) {
-    await sb.auth.signOut();
-    return { error: want === "caretaker" ? "This is not a caretaker account. Use Owner login." : "This is a caretaker account. Use Caretaker login." };
-  }
-  redirect("/");
+  redirect("/"); // role (owner / caretaker) comes from the profiles table
 }
 
 export async function signOut() {
@@ -42,7 +35,7 @@ export async function addUnit(f: FormData) {
     name: str(f, "name"), kind: str(f, "kind") === "shop" ? "shop" : "room", monthly_rent: num(f, "monthly_rent"),
     caretaker_name: str(f, "caretaker_name") || null, caretaker_phone: str(f, "caretaker_phone") || null,
     address: str(f, "address") || null,
-    caretaker_id: str(f, "caretaker_id") || null,
+    occupied: str(f, "occupied") === "yes",
   });
   if (error) throw new Error(error.message);
   revalidatePath("/units");
@@ -57,9 +50,12 @@ export async function updateUnit(f: FormData) {
     caretaker_name: str(f, "caretaker_name") || null, caretaker_phone: str(f, "caretaker_phone") || null,
     address: str(f, "address") || null,
     caretaker_id: str(f, "caretaker_id") || null,
+    kind: str(f, "kind") === "shop" ? "shop" : "room",
+    occupied: str(f, "occupied") === "yes",
   }).eq("id", id);
   if (error) throw new Error(error.message);
-  revalidatePath(`/units/${id}`);
+  revalidatePath("/", "layout");
+  redirect(`/units/${id}`);
 }
 
 export async function deleteUnit(f: FormData) {
@@ -80,6 +76,7 @@ export async function addTenant(f: FormData) {
     notes: str(f, "notes") || null,
   });
   if (error) throw new Error(error.message);
+  await sb.from("units").update({ occupied: true }).eq("id", unit_id);
   revalidatePath(`/units/${unit_id}`);
 }
 
@@ -90,6 +87,7 @@ export async function moveOut(f: FormData) {
     .update({ end_date: str(f, "end_date") || new Date().toISOString().slice(0, 10) })
     .eq("id", str(f, "tenant_id"));
   if (error) throw new Error(error.message);
+  await sb.from("units").update({ occupied: false }).eq("id", unit_id);
   revalidatePath(`/units/${unit_id}`);
 }
 
@@ -111,5 +109,32 @@ export async function deletePayment(f: FormData) {
   const sb = await ownerOnly();
   const { error } = await sb.from("payments").delete().eq("id", str(f, "id"));
   if (error) throw new Error(error.message);
+  revalidatePath("/", "layout");
+}
+
+export async function setOccupied(f: FormData) {
+  const sb = await ownerOnly();
+  const id = str(f, "id");
+  const { error } = await sb.from("units").update({ occupied: str(f, "occupied") === "yes" }).eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/", "layout");
+}
+
+/** Toggle a unit's rent for one month: paid <-> not paid */
+export async function togglePaid(f: FormData) {
+  const sb = await ownerOnly();
+  const unit_id = str(f, "unit_id");
+  const month = str(f, "month");
+  if (str(f, "paid") === "yes") {
+    const { error } = await sb.from("payments").delete().eq("unit_id", unit_id).eq("month", month);
+    if (error) throw new Error(error.message);
+  } else {
+    const { error } = await sb.from("payments").insert({
+      unit_id, month, tenant_id: str(f, "tenant_id") || null,
+      amount: num(f, "amount"), method: str(f, "method") || "Cash",
+      paid_on: new Date().toISOString().slice(0, 10),
+    });
+    if (error) throw new Error(error.message);
+  }
   revalidatePath("/", "layout");
 }

@@ -97,3 +97,9 @@ details summary::-webkit-details-marker { display: none; }
 .roletabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; border-radius: 999px; background: rgba(0,0,0,0.25); border: 1px solid var(--line); }
 .roletabs button { min-height: 46px; border: none; border-radius: 999px; background: transparent; color: #b4c3b6; font: 600 15px var(--sans), sans-serif; cursor: pointer; }
 .roletabs button.on { background: linear-gradient(180deg, #e0edcf, #bfd8a8); color: var(--on-accent); box-shadow: 0 6px 20px rgba(201,223,174,0.25); }
+.paidbtn { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(201,223,174,0.5); background: transparent; color: var(--accent); font: 600 13px var(--sans), sans-serif; cursor: pointer; white-space: nowrap; }
+.paidbtn.on { background: linear-gradient(180deg, #e0edcf, #bfd8a8); color: var(--on-accent); border-color: transparent; }
+.switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(0,0,0,0.25); border: 1px solid var(--line); }
+.switch button { min-height: 40px; border: none; border-radius: 999px; background: transparent; color: #b4c3b6; font: 600 14px var(--sans), sans-serif; cursor: pointer; }
+.switch button.on { background: linear-gradient(180deg, #e0edcf, #bfd8a8); color: var(--on-accent); }
+.section-title { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }

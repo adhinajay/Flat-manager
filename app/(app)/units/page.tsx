@@ -17,7 +17,7 @@ export default async function Units({ searchParams }: { searchParams: Promise<{ 
   const list = units
     .map((u) => ({ ...u, tenant: active.get(u.id) }))
     .filter((u) =>
-      f === "rooms" ? u.kind === "room" : f === "shops" ? u.kind === "shop" : f === "vacant" ? !u.tenant : true)
+      f === "rooms" ? u.kind === "room" : f === "shops" ? u.kind === "shop" : f === "vacant" ? !u.occupied : true)
     .filter((u) => !query || u.name.toLowerCase().includes(query) || u.tenant?.name.toLowerCase().includes(query))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 
@@ -48,10 +48,10 @@ export default async function Units({ searchParams }: { searchParams: Promise<{ 
           <Link key={u.id} href={`/units/${u.id}`} className="card" style={{ color: "inherit", display: "flex", flexDirection: "column", gap: 8 }}>
             <div className="between">
               <span className="muted small" style={{ textTransform: "uppercase", letterSpacing: ".06em" }}>{u.kind}</span>
-              <span className={`pill ${u.tenant ? "Occupied" : "Vacant"}`}>{u.tenant ? "Occupied" : "Vacant"}</span>
+              <span className={`pill ${u.occupied ? "Occupied" : "Vacant"}`}>{u.occupied ? "Occupied" : "Vacant"}</span>
             </div>
             <div className="mid" style={{ fontSize: 22 }}>{u.name}</div>
-            <div className="muted small" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{u.tenant?.name ?? "No tenant"}</div>
+            <div className="muted small" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{u.tenant?.name ?? (u.occupied ? "Occupied" : "No tenant")}</div>
             {!isCaretaker && <div style={{ fontWeight: 600 }}>{inr(u.monthly_rent)}<span className="muted small" style={{ fontWeight: 400 }}> /month</span></div>}
           </Link>
         ))}
