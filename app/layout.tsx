@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 
-const serif={variable:""};
-const sans={variable:""};
+const serif = Fraunces({ subsets: ["latin"], weight: ["500", "600"], variable: "--serif" });
+const sans = Inter({ subsets: ["latin"], variable: "--sans" });
 
 export const metadata: Metadata = {
   title: "FlatEase",
