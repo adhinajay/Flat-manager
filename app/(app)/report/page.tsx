@@ -45,7 +45,7 @@ export default async function Report({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <div className="between">
-        <div className="row"><Link href="/rent" className="btn ghost backbtn">Back</Link><h1>Monthly report</h1></div>
+        <div className="row"><Link href="/rent" className="iconbtn" aria-label="Back">‹</Link><h1>Monthly report</h1></div>
         <PrintButton />
       </div>
 

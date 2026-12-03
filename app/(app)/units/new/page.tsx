@@ -8,7 +8,7 @@ export default async function NewUnit() {
   return (
     <>
       <div className="row">
-        <Link href="/units" className="btn ghost backbtn">Back</Link>
+        <Link href="/units" className="iconbtn" aria-label="Back">‹</Link>
         <h1>Add unit</h1>
       </div>
       <form action={addUnit} className="card stack">

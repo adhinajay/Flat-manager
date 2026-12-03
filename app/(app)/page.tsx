@@ -42,9 +42,9 @@ export default async function Dashboard() {
       </section>
 
       <div className="grid3">
-        <Link href="/units?f=occupied" className="card tile"><div className="mid">{occupied}</div><div className="muted small">Occupied</div></Link>
-        <Link href="/units?f=vacant" className="card tile"><div className="mid">{units.length - occupied}</div><div className="muted small">Vacant</div></Link>
-        <Link href="/rent#due" className="card tile"><div className="mid">{due.length}</div><div className="muted small">Rent due</div></Link>
+        <Link href="/units?f=occupied" className="card tile"><div className="mid">{occupied}</div><div className="muted small">Occupied ›</div></Link>
+        <Link href="/units?f=vacant" className="card tile"><div className="mid">{units.length - occupied}</div><div className="muted small">Vacant ›</div></Link>
+        <Link href="/rent#due" className="card tile"><div className="mid">{due.length}</div><div className="muted small">Rent due ›</div></Link>
       </div>
 
       {units.length === 0 ? (
