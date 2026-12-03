@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { getMe } from "@/lib/me";
-import { initials, inr, ledger, monthLabel, monthStart, shiftMonth, type Payment, type Tenant, type Unit } from "@/lib/rent";
-import { addTenant, moveOut, setOccupied } from "../../../actions";
+import { START_MONTH, initials, inr, ledger, monthLabel, monthStart, shiftMonth, type Payment, type Tenant, type Unit } from "@/lib/rent";
+import { addTenant, moveOut } from "../../../actions";
 import RentRow from "../../RentRow";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +28,7 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
 
   // Last 6 months of rent for this unit (only if occupied)
   const thisMonth = monthStart();
-  const months = Array.from({ length: 6 }, (_, i) => monthStart(shiftMonth(thisMonth, -i)));
+  const months = [...new Set(Array.from({ length: 6 }, (_, i) => shiftMonth(thisMonth, -i) + "-01"))].filter((m) => m >= START_MONTH);
   const history = unit.occupied ? months.map((m) => ({ m, r: ledger([unit], all, pays, m)[0] })) : [];
 
   return (
@@ -36,20 +36,12 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
       <div className="between">
         <Link href="/units" className="iconbtn" aria-label="Back">‹</Link>
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontWeight: 600 }}>{unit.name}</div>
+          <div style={{ fontWeight: 600 }}>{unit.name} <span className={`pill ${unit.occupied ? "Occupied" : "Vacant"}`} style={{ marginLeft: 6 }}>{unit.occupied ? "Occupied" : "Vacant"}</span></div>
           <div className="muted small" style={{ textTransform: "capitalize" }}>{unit.kind}{owner ? ` · ${inr(unit.monthly_rent)}/month` : ""}</div>
         </div>
         {owner ? <Link href={`/units/${unit.id}/edit`} className="btn ghost" style={{ minHeight: 40, padding: "0 14px" }}>Edit</Link>
-          : <span className={`pill ${unit.occupied ? "Occupied" : "Vacant"}`}>{unit.occupied ? "Occupied" : "Vacant"}</span>}
+          : <span />}
       </div>
-
-      {owner && (
-        <form action={setOccupied} className="switch">
-          <input type="hidden" name="id" value={unit.id} />
-          <button name="occupied" value="yes" className={unit.occupied ? "on" : ""}>Occupied</button>
-          <button name="occupied" value="no" className={!unit.occupied ? "on" : ""}>Vacant</button>
-        </form>
-      )}
 
       {(unit.address || unit.caretaker_name || unit.caretaker_phone) && (
         <div className="card" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -65,7 +57,7 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
 
       {unit.occupied && (
         <>
-          <div className="section-title"><h2>Monthly rent</h2><span className="muted small">last 6 months</span></div>
+          <div className="section-title"><h2>Monthly rent</h2></div>
           {history.map(({ m, r }) => r && (
             <div key={m}>
               <div className="muted small" style={{ margin: "0 0 6px 4px" }}>{monthLabel(m)}</div>

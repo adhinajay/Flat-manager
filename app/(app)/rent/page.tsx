@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { loadAll } from "@/lib/data";
 import { getMe } from "@/lib/me";
-import { inr, ledger, monthLabel, monthStart, shiftMonth } from "@/lib/rent";
+import { START_MONTH, inr, ledger, monthLabel, monthStart, shiftMonth } from "@/lib/rent";
 import RentRow from "../RentRow";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +23,9 @@ export default async function Rent({ searchParams }: { searchParams: Promise<{ m
       <div className="between">
         <h1>Rent</h1>
         <div className="row" style={{ gap: 0, border: "1px solid var(--line)", borderRadius: 999, background: "var(--card)" }}>
-          <Link href={`/rent?m=${shiftMonth(month, -1)}`} className="iconbtn" style={{ border: "none", background: "none" }} aria-label="Previous month">‹</Link>
+          {month > START_MONTH
+            ? <Link href={`/rent?m=${shiftMonth(month, -1)}`} className="iconbtn" style={{ border: "none", background: "none" }} aria-label="Previous month">‹</Link>
+            : <span className="iconbtn" style={{ border: "none", background: "none", opacity: 0.3 }} aria-hidden="true">‹</span>}
           <span className="small" style={{ minWidth: 70, textAlign: "center" }}>{monthLabel(month)}</span>
           <Link href={`/rent?m=${shiftMonth(month, 1)}`} className="iconbtn" style={{ border: "none", background: "none" }} aria-label="Next month">›</Link>
         </div>

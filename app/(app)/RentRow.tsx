@@ -14,7 +14,7 @@ export default function RentRow({ r, month, canEdit, showAmount = true }: { r: R
       <Link href={`/units/${r.unit.id}`} className="row grow" style={{ color: "inherit" }}>
         <div className="tag">{r.unit.name}</div>
         <div className="grow">
-          <div style={{ fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.tenant?.name ?? (r.unit.kind === "shop" ? "Shop" : "Room")}</div>
+          <div style={{ fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.unit.caretaker_name || r.tenant?.name || "—"}</div>
           <div className="muted small">{showAmount ? `${inr(r.rent)} · ` : ""}{note}</div>
         </div>
       </Link>

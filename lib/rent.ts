@@ -11,13 +11,17 @@ export type Payment = {
 };
 export type Status = "Paid" | "Due" | "Overdue";
 
+/** Rent tracking starts from this month. Earlier months are never shown. */
+export const START_MONTH = "2026-12-01";
+
 export const inr = (n: number) =>
   "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
 /** "2026-12" -> "2026-12-01"; empty -> current month */
 export function monthStart(ym?: string) {
   const d = ym && /^\d{4}-\d{2}$/.test(ym) ? new Date(ym + "-01T00:00:00") : new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
+  const m = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
+  return m < START_MONTH ? START_MONTH : m;
 }
 
 export function shiftMonth(month: string, by: number) {
