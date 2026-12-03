@@ -38,12 +38,12 @@ export default async function EditUnit({ params }: { params: Promise<{ id: strin
           </label>
         </div>
         <label className="f">Address<textarea name="address" defaultValue={unit.address ?? ""} /></label>
-        <label className="f">Caretaker name<input name="caretaker_name" defaultValue={unit.caretaker_name ?? ""} /></label>
-        <label className="f">Caretaker phone<input name="caretaker_phone" type="tel" defaultValue={unit.caretaker_phone ?? ""} /></label>
-        <label className="f">Caretaker login (can view this unit)
+        <label className="f">Tenant name<input name="caretaker_name" defaultValue={unit.caretaker_name ?? ""} /></label>
+        <label className="f">Tenant phone<input name="caretaker_phone" type="tel" defaultValue={unit.caretaker_phone ?? ""} /></label>
+        <label className="f">Tenant login (can see this unit)
           <select name="caretaker_id" defaultValue={unit.caretaker_id ?? ""}>
             <option value="">None</option>
-            {(caretakers ?? []).map((c: { id: string; full_name: string | null }) => <option key={c.id} value={c.id}>{c.full_name ?? "Caretaker"}</option>)}
+            {(caretakers ?? []).map((c: { id: string; full_name: string | null }) => <option key={c.id} value={c.id}>{c.full_name ?? "Tenant"}</option>)}
           </select>
         </label>
         <button className="btn block">Save changes</button>

@@ -9,7 +9,7 @@ async function ownerOnly() {
   const { data: { user } } = await sb.auth.getUser();
   if (!user) throw new Error("Not signed in");
   const { data } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
-  if (data?.role === "caretaker") throw new Error("Caretakers can only view");
+  if (data?.role === "caretaker") throw new Error("Tenants can only view");
   return sb;
 }
 

@@ -6,7 +6,7 @@ insert into profiles (id, role, full_name)
 select id, 'owner', 'Owner Name' from auth.users where email = 'owner@gmail.com'
 on conflict (id) do update set role = 'owner', full_name = excluded.full_name;
 
--- Caretaker (sees only units assigned to them)
+-- Tenant login (role 'caretaker' in the database; sees only units assigned to them)
 insert into profiles (id, role, full_name)
-select id, 'caretaker', 'Caretaker Name' from auth.users where email = 'caretaker@gmail.com'
+select id, 'caretaker', 'Tenant Name' from auth.users where email = 'tenant@gmail.com'
 on conflict (id) do update set role = 'caretaker', full_name = excluded.full_name;

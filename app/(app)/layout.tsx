@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </summary>
           <div className="menu">
             <div style={{ fontWeight: 600 }}>{name}</div>
-            <div className="small" style={{ color: "var(--accent)" }}>{isCaretaker ? "Caretaker" : "Owner"}</div>
+            <div className="small" style={{ color: "var(--accent)" }}>{isCaretaker ? "Tenant" : "Owner"}</div>
             <div className="muted small" style={{ wordBreak: "break-all" }}>{email}</div>
             <form action={signOut}><button className="btn ghost block" style={{ minHeight: 44, marginTop: 10 }}>Sign out</button></form>
           </div>

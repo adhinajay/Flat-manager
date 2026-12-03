@@ -18,7 +18,7 @@ export default async function Units({ searchParams }: { searchParams: Promise<{ 
     .map((u) => ({ ...u, tenant: active.get(u.id) }))
     .filter((u) =>
       f === "rooms" ? u.kind === "room" : f === "shops" ? u.kind === "shop" : f === "vacant" ? !u.occupied : true)
-    .filter((u) => !query || u.name.toLowerCase().includes(query) || u.tenant?.name.toLowerCase().includes(query))
+    .filter((u) => !query || u.name.toLowerCase().includes(query) || (u.caretaker_name ?? "").toLowerCase().includes(query))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 
   return (
@@ -30,7 +30,7 @@ export default async function Units({ searchParams }: { searchParams: Promise<{ 
 
       <form>
         <input type="hidden" name="f" value={f} />
-        <input name="q" defaultValue={q} placeholder="Search rooms, shops, tenants…" aria-label="Search" style={{ borderRadius: 999 }} />
+        <input name="q" defaultValue={q} placeholder="Search units or tenants…" aria-label="Search" style={{ borderRadius: 999 }} />
       </form>
 
       <div className="chips">
@@ -51,7 +51,7 @@ export default async function Units({ searchParams }: { searchParams: Promise<{ 
               <span className={`pill ${u.occupied ? "Occupied" : "Vacant"}`}>{u.occupied ? "Occupied" : "Vacant"}</span>
             </div>
             <div className="mid" style={{ fontSize: 22 }}>{u.name}</div>
-            <div className="muted small" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{u.tenant?.name ?? (u.occupied ? "Occupied" : "No tenant")}</div>
+            <div className="muted small" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{u.caretaker_name || "No caretaker"}</div>
             {!isCaretaker && <div style={{ fontWeight: 600 }}>{inr(u.monthly_rent)}<span className="muted small" style={{ fontWeight: 400 }}> /month</span></div>}
           </Link>
         ))}

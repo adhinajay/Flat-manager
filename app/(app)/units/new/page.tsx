@@ -18,8 +18,8 @@ export default async function NewUnit() {
             <select name="kind" defaultValue="room"><option value="room">Room</option><option value="shop">Shop</option></select>
           </label>
         </div>
-        <label className="f">Caretaker name<input name="caretaker_name" placeholder="Who looks after it" /></label>
-        <label className="f">Caretaker phone<input name="caretaker_phone" type="tel" inputMode="tel" placeholder="98xxxxxxxx" /></label>
+        <label className="f">Tenant name<input name="caretaker_name" placeholder="Person or shop renting it" /></label>
+        <label className="f">Tenant phone<input name="caretaker_phone" type="tel" inputMode="tel" placeholder="98xxxxxxxx" /></label>
         <label className="f">Address<textarea name="address" placeholder="Building, street, area, city" /></label>
         <label className="f">Status
           <select name="occupied" defaultValue="no"><option value="no">Vacant</option><option value="yes">Occupied</option></select>
