@@ -1,11 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { signIn, signUp } from "../actions";
+import { useActionState } from "react";
+import { signIn } from "../actions";
 
 export default function Login() {
-  const [mode, setMode] = useState<"in" | "up">("in");
-  const [state, action, pending] = useActionState(mode === "in" ? signIn : signUp, null as null | { error?: string });
+  const [state, action, pending] = useActionState(signIn, null as null | { error?: string });
 
   return (
     <main className="shell login" style={{ minHeight: "100vh", justifyContent: "center", paddingBottom: 20 }}>
@@ -16,13 +15,10 @@ export default function Login() {
         </div>
         <form action={action} className="stack">
           <label className="f">Email<input name="email" type="email" required autoComplete="email" /></label>
-          <label className="f">Password<input name="password" type="password" required minLength={6} autoComplete={mode === "in" ? "current-password" : "new-password"} /></label>
+          <label className="f">Password<input name="password" type="password" required autoComplete="current-password" /></label>
           {state?.error && <div className="err">{state.error}</div>}
-          <button className="btn block" disabled={pending}>{pending ? "Please wait…" : mode === "in" ? "Sign in  →" : "Create account →"}</button>
+          <button className="btn block" disabled={pending}>{pending ? "Signing in…" : "Sign in  →"}</button>
         </form>
-        <button className="btn ghost" type="button" onClick={() => setMode(mode === "in" ? "up" : "in")}>
-          {mode === "in" ? "First time? Create account" : "Have an account? Sign in"}
-        </button>
       </div>
     </main>
   );

@@ -14,13 +14,6 @@ export async function signIn(_: unknown, f: FormData) {
   redirect("/");
 }
 
-export async function signUp(_: unknown, f: FormData) {
-  const sb = await supabase();
-  const { error } = await sb.auth.signUp({ email: str(f, "email"), password: str(f, "password") });
-  if (error) return { error: error.message };
-  return { error: "Account created. If email confirmation is on, check your inbox, then sign in." };
-}
-
 export async function signOut() {
   const sb = await supabase();
   await sb.auth.signOut();
