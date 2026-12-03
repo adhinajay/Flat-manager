@@ -21,7 +21,7 @@ export default async function Rent({ searchParams }: { searchParams: Promise<{ m
   return (
     <>
       <div className="between">
-        <h1>Rent</h1>
+        <div><h1>Rent</h1><Link href="/report" className="small">Monthly report →</Link></div>
         <div className="row" style={{ gap: 0, border: "1px solid var(--line)", borderRadius: 999, background: "var(--card)" }}>
           {month > START_MONTH
             ? <Link href={`/rent?m=${shiftMonth(month, -1)}`} className="iconbtn" style={{ border: "none", background: "none" }} aria-label="Previous month">‹</Link>
@@ -39,7 +39,7 @@ export default async function Rent({ searchParams }: { searchParams: Promise<{ m
       {rows.length === 0 && <div className="card empty">No occupied units. Mark units as Occupied to track rent.</div>}
 
       {due.length > 0 && <>
-        <div className="section-title"><h2>Rent due</h2><span className="muted small">{due.length}</span></div>
+        <div className="section-title" id="due"><h2>Rent due</h2><span className="muted small">{due.length}</span></div>
         {due.map((r) => <RentRow key={r.unit.id} r={r} month={month} canEdit />)}
       </>}
       {paid.length > 0 && <>

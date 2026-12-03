@@ -5,7 +5,7 @@ import { getMe } from "@/lib/me";
 
 export const dynamic = "force-dynamic";
 
-const tabs = ["all", "rooms", "shops", "vacant"] as const;
+const tabs = ["all", "occupied", "vacant", "rooms", "shops"] as const;
 
 export default async function Units({ searchParams }: { searchParams: Promise<{ f?: string; q?: string }> }) {
   const { f = "all", q = "" } = await searchParams;
@@ -17,7 +17,7 @@ export default async function Units({ searchParams }: { searchParams: Promise<{ 
   const list = units
     .map((u) => ({ ...u, tenant: active.get(u.id) }))
     .filter((u) =>
-      f === "rooms" ? u.kind === "room" : f === "shops" ? u.kind === "shop" : f === "vacant" ? !u.occupied : true)
+      f === "rooms" ? u.kind === "room" : f === "shops" ? u.kind === "shop" : f === "vacant" ? !u.occupied : f === "occupied" ? u.occupied : true)
     .filter((u) => !query || u.name.toLowerCase().includes(query) || (u.caretaker_name ?? "").toLowerCase().includes(query))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 

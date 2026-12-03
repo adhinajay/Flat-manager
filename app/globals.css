@@ -106,3 +106,11 @@ details summary::-webkit-details-marker { display: none; }
 .skel { border-radius: 18px; background: linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.11), rgba(255,255,255,0.05)); background-size: 200% 100%; animation: skel 1.2s ease-in-out infinite; }
 @keyframes skel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 button:disabled, .paidbtn:active { opacity: 0.6; }
+.tile { color: inherit; display: block; }
+.tile:active { transform: scale(0.98); }
+@media print {
+  body { background: #fff !important; color: #000; }
+  .nav, .topbar, .noprint { display: none !important; }
+  .card, .hero { background: #fff !important; border: 1px solid #ccc !important; color: #000; box-shadow: none !important; }
+  .muted, a { color: #333 !important; }
+}

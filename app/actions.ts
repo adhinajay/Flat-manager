@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { admin } from "@/lib/admin";
 
 async function ownerOnly() {
   const sb = await supabase();
@@ -137,4 +138,82 @@ export async function togglePaid(f: FormData) {
     if (error) throw new Error(error.message);
   }
   revalidatePath("/", "layout");
+}
+
+/* ---------- Logins (owner only, created from Settings) ---------- */
+
+export async function createLogin(_: unknown, f: FormData) {
+  try {
+    const sb = await ownerOnly();
+    const role = str(f, "role") === "owner" ? "owner" : "caretaker";
+    const unit_id = str(f, "unit_id");
+    let full_name = str(f, "full_name");
+    if (role === "caretaker") {
+      if (!unit_id) return { error: "Pick the unit for this tenant." };
+      const { data: u } = await sb.from("units").select("caretaker_name").eq("id", unit_id).maybeSingle();
+      full_name = full_name || u?.caretaker_name || "Tenant";
+    }
+    const a = admin();
+    const { data, error } = await a.auth.admin.createUser({
+      email: str(f, "email"), password: str(f, "password"), email_confirm: true,
+      user_metadata: { full_name },
+    });
+    if (error) return { error: error.message };
+    const id = data.user.id;
+    const p = await a.from("profiles").upsert({ id, role, full_name, owner_id: null });
+    if (p.error) return { error: p.error.message };
+    if (role === "caretaker") {
+      const up = await sb.from("units").update({ caretaker_id: id }).eq("id", unit_id);
+      if (up.error) return { error: up.error.message };
+    }
+    revalidatePath("/settings");
+    return { ok: `Login created for ${full_name}.` };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}
+
+export async function linkLogin(f: FormData) {
+  const sb = await ownerOnly();
+  const user_id = str(f, "user_id");
+  const unit_id = str(f, "unit_id");
+  if (unit_id) await sb.from("units").update({ caretaker_id: user_id }).eq("id", unit_id);
+  revalidatePath("/settings");
+}
+
+export async function resetLoginPassword(f: FormData) {
+  await ownerOnly();
+  const { error } = await admin().auth.admin.updateUserById(str(f, "user_id"), { password: str(f, "password") });
+  if (error) throw new Error(error.message);
+  revalidatePath("/settings");
+}
+
+export async function deleteLogin(f: FormData) {
+  const sb = await ownerOnly();
+  const { data: { user } } = await sb.auth.getUser();
+  const id = str(f, "user_id");
+  if (id === user?.id) throw new Error("You can't delete your own login.");
+  const { error } = await admin().auth.admin.deleteUser(id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/settings");
+}
+
+/* ---------- Complaints ---------- */
+export async function addComplaint(f: FormData) {
+  const sb = await supabase();
+  const message = str(f, "message");
+  if (!message) return;
+  const { error } = await sb.from("complaints").insert({ unit_id: str(f, "unit_id"), message });
+  if (error) throw new Error(error.message);
+  revalidatePath("/complaints");
+}
+
+export async function updateComplaint(f: FormData) {
+  const sb = await ownerOnly();
+  const status = ["open", "in_progress", "resolved"].includes(str(f, "status")) ? str(f, "status") : "open";
+  const { error } = await sb.from("complaints")
+    .update({ status, reply: str(f, "reply") || null, updated_at: new Date().toISOString() })
+    .eq("id", str(f, "id"));
+  if (error) throw new Error(error.message);
+  revalidatePath("/complaints");
 }
