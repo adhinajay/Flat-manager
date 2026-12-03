@@ -37,7 +37,7 @@ export default async function Dashboard() {
         <div className="bar"><div style={{ width: `${pct}%` }} /></div>
         <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
           <Link href="/rent" className="btn">Rent ledger</Link>
-          <Link href="/report" className="btn ghost">Monthly report</Link>
+          <Link href="/report" className="btn">Monthly report</Link>
         </div>
       </section>
 

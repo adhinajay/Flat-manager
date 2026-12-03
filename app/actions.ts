@@ -161,7 +161,10 @@ export async function createLogin(_: unknown, f: FormData) {
     if (error) return { error: error.message };
     const id = data.user.id;
     const p = await a.from("profiles").upsert({ id, role, full_name, owner_id: null });
-    if (p.error) return { error: p.error.message };
+    if (p.error) {
+      await a.auth.admin.deleteUser(id); // undo, so the same email can be tried again
+      return { error: p.error.message };
+    }
     if (role === "caretaker") {
       const up = await sb.from("units").update({ caretaker_id: id }).eq("id", unit_id);
       if (up.error) return { error: up.error.message };
