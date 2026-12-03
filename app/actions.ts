@@ -1,0 +1,98 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { supabase } from "@/lib/supabase";
+
+const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const num = (f: FormData, k: string) => Number(str(f, k) || 0);
+
+export async function signIn(_: unknown, f: FormData) {
+  const sb = await supabase();
+  const { error } = await sb.auth.signInWithPassword({ email: str(f, "email"), password: str(f, "password") });
+  if (error) return { error: error.message };
+  redirect("/");
+}
+
+export async function signUp(_: unknown, f: FormData) {
+  const sb = await supabase();
+  const { error } = await sb.auth.signUp({ email: str(f, "email"), password: str(f, "password") });
+  if (error) return { error: error.message };
+  return { error: "Account created. If email confirmation is on, check your inbox, then sign in." };
+}
+
+export async function signOut() {
+  const sb = await supabase();
+  await sb.auth.signOut();
+  redirect("/login");
+}
+
+export async function addUnit(f: FormData) {
+  const sb = await supabase();
+  const { error } = await sb.from("units").insert({
+    name: str(f, "name"), kind: str(f, "kind") === "shop" ? "shop" : "room", monthly_rent: num(f, "monthly_rent"),
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath("/units");
+  redirect("/units");
+}
+
+export async function updateUnit(f: FormData) {
+  const sb = await supabase();
+  const id = str(f, "id");
+  const { error } = await sb.from("units").update({ name: str(f, "name"), monthly_rent: num(f, "monthly_rent") }).eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath(`/units/${id}`);
+}
+
+export async function deleteUnit(f: FormData) {
+  const sb = await supabase();
+  const { error } = await sb.from("units").delete().eq("id", str(f, "id"));
+  if (error) throw new Error(error.message);
+  revalidatePath("/units");
+  redirect("/units");
+}
+
+export async function addTenant(f: FormData) {
+  const sb = await supabase();
+  const unit_id = str(f, "unit_id");
+  const { error } = await sb.from("tenants").insert({
+    unit_id, name: str(f, "name"), phone: str(f, "phone") || null, deposit: num(f, "deposit"),
+    due_day: Math.min(28, Math.max(1, num(f, "due_day") || 5)),
+    start_date: str(f, "start_date") || new Date().toISOString().slice(0, 10),
+    notes: str(f, "notes") || null,
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath(`/units/${unit_id}`);
+}
+
+export async function moveOut(f: FormData) {
+  const sb = await supabase();
+  const unit_id = str(f, "unit_id");
+  const { error } = await sb.from("tenants")
+    .update({ end_date: str(f, "end_date") || new Date().toISOString().slice(0, 10) })
+    .eq("id", str(f, "tenant_id"));
+  if (error) throw new Error(error.message);
+  revalidatePath(`/units/${unit_id}`);
+}
+
+export async function recordPayment(f: FormData) {
+  const sb = await supabase();
+  const unit_id = str(f, "unit_id");
+  const { error } = await sb.from("payments").insert({
+    tenant_id: str(f, "tenant_id"), unit_id, month: str(f, "month") + "-01",
+    amount: num(f, "amount"), method: str(f, "method") || "UPI",
+    paid_on: str(f, "paid_on") || new Date().toISOString().slice(0, 10),
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath("/", "layout");
+  const back = str(f, "back");
+  if (back) redirect(back);
+}
+
+export async function deletePayment(f: FormData) {
+  const sb = await supabase();
+  const { error } = await sb.from("payments").delete().eq("id", str(f, "id"));
+  if (error) throw new Error(error.message);
+  revalidatePath("/", "layout");
+}
